@@ -1,6 +1,7 @@
+import catboost
 import numpy as np
 import pandas as pd
-import catboost
+
 
 def generate_loan_recommendations(model: catboost.CatBoostClassifier, user_data_df: pd.DataFrame, predict_function):
     '''
