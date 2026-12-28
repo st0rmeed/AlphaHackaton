@@ -17,7 +17,7 @@ def generate_loan_recommendations(model: catboost.CatBoostClassifier, user_data_
     real_term = np.expm1(log_term)
 
     recommendations = []
-    standard_terms = (24, 36, 60, 84, 96, 120, 180, 240, 300)
+    standard_terms = (24, 36, 60, 84, 96, 120, 180, 240, 300, 400)
 
     test_df = user_data_df.copy()
 
