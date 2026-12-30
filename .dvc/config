@@ -1,0 +1,7 @@
+[core]
+    remote = b2
+['remote "b2"']
+    url = s3://alphahackaton-dvc-st0rmeed/data
+    endpointurl = https://s3.eu-central-003.backblazeb2.com
+    access_key_id = 003e48b18ac8f200000000003
+    secret_access_key = K003E58pFQgUCndJadxFQijUvj63IX8
