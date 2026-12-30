@@ -110,6 +110,7 @@ checkpoints/
 *.gguf
 
 # --- ML experiment tracking ---
+mlflow.db
 mlruns/
 mlartifacts/
 wandb/
