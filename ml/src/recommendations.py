@@ -5,9 +5,13 @@ import pandas as pd
 
 def generate_loan_recommendations(model: catboost.CatBoostClassifier, user_data_df: pd.DataFrame, predict_function):
     '''
-    model - модель
-    user_data_df - информация о заемщике в виде pandas dataframe
-    predict_function(model, user_data_df) - функция, возвращающая результат выдачи кредита (одобрение/отказ)
+    Модуль отвечает за создание counterfactual explanations рекомендаций - показывает пользователю параметры, которые нужно изменить
+    для того, чтобы ему одобрили кредит
+
+    На вход поступает
+     - model - модель
+     - user_data_df - информация о заемщике в виде pandas dataframe
+     - predict_function(model, user_data_df) - функция, возвращающая результат выдачи кредита (одобрение/отказ)
     '''
 
     log_amount = float(user_data_df['loan_amount_rub'].iloc[0])

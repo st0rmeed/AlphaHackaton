@@ -81,6 +81,7 @@ htmlcov/
 *.nbconvert.ipynb
 
 # --- ML data ---
+catboost_info/
 data/*
 !data/.gitkeep
 datasets/*
