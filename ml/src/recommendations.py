@@ -11,14 +11,15 @@ def generate_loan_recommendations(model: catboost.CatBoostClassifier, user_data_
     На вход поступает
      - model - модель
      - user_data_df - информация о заемщике в виде pandas dataframe
+       (`loan_amount_rub` в лог-шкале log1p, `loan_term_months` в сырых месяцах)
      - predict_function(model, user_data_df) - функция, возвращающая результат выдачи кредита (одобрение/отказ)
     '''
 
     log_amount = float(user_data_df['loan_amount_rub'].iloc[0])
-    log_term = float(user_data_df['loan_term_months'].iloc[0])
-    
+    current_term = float(user_data_df['loan_term_months'].iloc[0])
+
     real_amount = np.expm1(log_amount)
-    real_term = np.expm1(log_term)
+    real_term = current_term
 
     recommendations = []
     standard_terms = (24, 36, 60, 84, 96, 120, 180, 240, 300, 400)
@@ -37,7 +38,7 @@ def generate_loan_recommendations(model: catboost.CatBoostClassifier, user_data_
                 'type': 'amount_reduction',
                 'text': f'Снизьте сумму кредита до {round(new_amount, 2)} руб. (сейчас {real_amount})',
                 'new_log_amount': target_log_amount,
-                'new_log_term': log_term
+                'new_term': current_term
             })
             break
 
@@ -45,17 +46,16 @@ def generate_loan_recommendations(model: catboost.CatBoostClassifier, user_data_
     # стратегия 2: увеличиваем срок кредита
     test_df.at[test_df.index[0], 'loan_amount_rub'] = log_amount
     available_terms = [t for t in standard_terms if t > real_term]
-    
+
     for term in available_terms:
-        target_log_term = np.log1p(term)
-        test_df.at[test_df.index[0], 'loan_term_months'] = target_log_term
+        test_df.at[test_df.index[0], 'loan_term_months'] = term
 
         if predict_function(model, test_df) == 1:
             recommendations.append({
                 'type': 'term_extension',
                 'text': f'Увеличьте срок кредита до {term} месяцев (сейчас {round(real_term)} мес)',
                 'new_log_amount': log_amount,
-                'new_log_term': target_log_term
+                'new_term': term
             })
             break
 
@@ -66,14 +66,13 @@ def generate_loan_recommendations(model: catboost.CatBoostClassifier, user_data_
     amount_coeffs = np.arange(0.95, 0.45, -0.05)
 
     for term in available_terms:
-        target_log_term = np.log1p(term)
-        test_df.at[test_df.index[0], 'loan_term_months'] = target_log_term
+        test_df.at[test_df.index[0], 'loan_term_months'] = term
 
         for coeff in amount_coeffs:
             test_amount = real_amount * coeff
             if test_amount <= max_money_retained:
                 break
-            
+
             target_log_amount = np.log1p(test_amount)
             test_df.at[test_df.index[0], 'loan_amount_rub'] = target_log_amount
 
@@ -83,7 +82,7 @@ def generate_loan_recommendations(model: catboost.CatBoostClassifier, user_data_
                     'type': 'combo',
                     'text': f'Модифицируйте заявку следующим образом: сумма {round(test_amount, 2)} руб. и срок {term} месяцев',
                     'new_log_amount': target_log_amount,
-                    'new_log_term': target_log_term
+                    'new_term': term
                 }
                 break
 
@@ -94,5 +93,5 @@ def generate_loan_recommendations(model: catboost.CatBoostClassifier, user_data_
         'type': None,
         'text': 'Рекомендуем сильно изменять данные в заявке на кредит, сейчас мы не можем вам предложить ни один из вариантов',
         'new_log_amount': None,
-        'new_log_term': None
+        'new_term': None
     }]
