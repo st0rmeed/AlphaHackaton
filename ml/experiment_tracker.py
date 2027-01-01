@@ -74,7 +74,7 @@ with mlflow.start_run(run_name="catboost_lr_depth_grid"):
                 {
                     "learning_rate": lr,
                     "depth": depth,
-                    "iterations": 1100,
+                    "iterations": 3000,
                     "best_iteration": model.get_best_iteration(),
                 }
             )
